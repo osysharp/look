@@ -1,0 +1,70 @@
+namespace OsyrinLookTests;
+
+using Osysharp.Look;
+
+/// The look's fields with the line under each — a message, a refusal, a help line — which is what a screen reader hears
+/// after the field's name (PLATFORM-861): a text field and a search field with a message, a text area, a number refused
+/// under its box, a dropdown with a message and a help line, a dropdown over an enum, a checkbox and a console date with
+/// their help.
+[Route("/dev/controls/described")]
+[AllowAnonymous]
+[Title("Described fields")]
+[Render(CSR)]
+component DescribedFieldsPage() {
+  string check = "";
+  string find = "";
+  string why = "";
+  int slots = 20;
+  string line = "";
+  CheckCadence runs = CheckCadence.EverySlice;
+  bool docs = false;
+  DateOnly? from = null;
+
+  action FlipDocs() { docs = !docs; }
+
+  render {
+    ControlsFrame("Described fields") {
+      Stack(gap: "16px", maxW: "720px", p: "20px", bg: Colors.Surface, borderW: 1, border: Colors.CardLine, rounded: Radius.Panel, label: "Described fields") {
+        LookInput("Check", check, mono: true, message: "The program and arguments that print its version.");
+        LookInput("Search hosts", find, search: true, message: "By name or address.");
+        LookTextArea("Why", why, message: "Kept with the change.");
+        LookNumberInput("Never above", slots, min: 1, max: 14, unit: "slots");
+        LookSelect("Line", line, ["Stable", "Preview"], message: "Where the release goes.", help: "Preview is for the team only.");
+        LookEnumSelect("Runs when", runs, help: "Which slices the check runs on.");
+        LookCheckbox("Run docs checks", docs, FlipDocs, help: "Agents check the docs paths on every slice.");
+        LookDate("Starts on", from, w: "200px", console: true, help: "Empty starts it as soon as it is saved.");
+      }
+    }
+  }
+}
+
+/// A console page whose body sits in a box with `Display.Contents` (no box of its own, so the parts stand in the working
+/// area as the page's own children), as a product's page frame draws it (PLATFORM-860): the page head, then a panel with a
+/// fact and a field.
+[Route("/dev/console-contents-body")]
+[AllowAnonymous]
+[Title("A contents body")]
+[Render(CSR)]
+component ContentsBodyPage() {
+  string check = "";
+  render {
+    Box(minH: "100vh", bg: Colors.ConsolePaper, color: Colors.ConsoleText, fontFamily: Font.ConsoleSans) {
+      ConsolePageHead([new Crumb { Label = "Settings", To = "/dev/console" }, new Crumb { Label = "chromium" }], "chromium",
+                      description: "Present on the host, version 131.");
+      ConsoleWork("chromium") {
+        Box(display: Display.Contents, label: "Page body") {
+          ConsolePanel("What a host provides", label: "What a host provides") {
+            ConsoleFacts("Toolchain facts") {
+              ConsoleFact("Check", "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --version", mono: true);
+            }
+          }
+          ConsolePanel("Change chromium") {
+            Stack(gap: "12px", p: "16px", minW: "0") {
+              LookInput("Check", check, mono: true, message: "Put a path with spaces in double quotes.");
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -66,7 +66,7 @@ component LookChoiceGroup<T>(string label, Binding<T> value, T[] options = T.Mem
         Text(label, fontSize: FontSize.Label, fontWeight: FontWeight.Semibold, color: Colors.OnSurface, lineHeight: "normal", decorative: true);
       }
       Stack(role: UiRole.RadioGroup, label: label, keys: [Up, Down, Left, Right, Space, Enter, Home, End], onKeyDown: Key, gap: detail != null ? "8px" : "2px",
-            rounded: Radius.Control, minW: "0") {
+            rounded: Radius.Control, minW: "0", describedBy: note) {
         foreach (var m in options) {
           // A Box, not a Pressable: the group is the one Tab stop (a Pressable is one each), and its keys move between them.
           Box(onClick: () => Pick(m), role: UiRole.Radio, checked: m == value, label: m.Label, w: "100%") {
@@ -74,8 +74,9 @@ component LookChoiceGroup<T>(string label, Binding<T> value, T[] options = T.Mem
           }
         }
       }
+      // Its help is the group's description (`describedBy`, PLATFORM-861): what a screen reader hears after its name.
       if (help != "") {
-        Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
+        Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal", id: note);
       }
     }
   }

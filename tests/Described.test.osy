@@ -1,0 +1,32 @@
+// The line under a look field — its message, its refusal, its help — is what a screen reader hears after the field's name
+// (PLATFORM-861): tied to the control, not only drawn beside it. And a page whose body sits in a `Display.Contents` box reads
+// whole to `Assert.Visible` in a real browser, as in the DOM tier (PLATFORM-860).
+
+using Osysharp.Look;
+using OsyrinLookTests;
+
+[Test]
+void A_look_fields_line_is_its_description() {
+  Ui.Viewport(1440);
+  Ui.Visit("/dev/controls/described");
+  Assert.Described("Check", "The program and arguments that print its version.");
+  Assert.Described("Search hosts", "By name or address.");
+  Assert.Described("Why", "Kept with the change.");
+  Assert.Described("Never above", "At most 14 slots.");
+  Ui.Fill("Never above", "12");
+  Assert.Hidden("At most 14 slots.");
+  Assert.Described("Line", "Where the release goes.");
+  Assert.Described("Line", "Preview is for the team only.");
+  Assert.Described("Runs when", "Which slices the check runs on.");
+  Assert.Described("Run docs checks", "Agents check the docs paths on every slice.");
+  Assert.Described("Starts on", "Empty starts it as soon as it is saved.");
+}
+
+[Test]
+void Text_under_a_contents_body_is_on_the_screen() {
+  Ui.Viewport(1440);
+  Ui.Visit("/dev/console-contents-body");
+  Assert.Visible("Present on the host, version 131.");
+  Assert.Visible("\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" --version");
+  Assert.Visible("Put a path with spaces in double quotes.");
+}

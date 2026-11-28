@@ -68,7 +68,9 @@ component LookInput(string label, Binding<string> value, string w = "100%", Fiel
     if (onInput != null) { onInput(); }
   }
   render {
-    LookField(label, state: state, message: message, inRow: inRow) {
+    // The message is drawn here, not by `LookField`, so the input can name it as its description (`describedBy`): a handle does
+    // not cross into the frame, and a hint a screen reader never hears is no hint (PLATFORM-861).
+    LookField(label, state: state, inRow: inRow) {
       if (search) {
         Box(position: Position.Relative, w: w, maxW: "100%", minW: "0") {
           Box(position: Position.Absolute, left: "12px", top: "50%", translateY: "-50%", pointerEvents: PointerEvents.None, color: Colors.Ink3,
@@ -78,7 +80,7 @@ component LookInput(string label, Binding<string> value, string w = "100%", Fiel
                 fontSize: mono ? FontSize.Label : FontSize.Body, fontWeight: FontWeight.Regular, fontFamily: mono ? Font.KeyFace : Font.Sans,
                 color: Colors.OnSurface, bg: Colors.Surface, rounded: Radius.Control, borderW: state == FieldState.Editing ? 2 : 1,
                 border: state == FieldState.Editing ? Colors.Primary : (state == FieldState.Refused ? Colors.BadDot : Colors.ControlLine),
-                onInput: Typed, onEnter: onEnter, onEscape: Clear, textOverflow: TextOverflow.Ellipsis);
+                onInput: Typed, onEnter: onEnter, onEscape: Clear, textOverflow: TextOverflow.Ellipsis, describedBy: note);
           if (value != "") {
             Box(position: Position.Absolute, right: "6px", top: "50%", translateY: "-50%") {
               LookInputClear(Clear, "Clear " + label);
@@ -90,7 +92,10 @@ component LookInput(string label, Binding<string> value, string w = "100%", Fiel
               fontSize: mono ? FontSize.Label : FontSize.Body, fontWeight: FontWeight.Regular, fontFamily: mono ? Font.KeyFace : Font.Sans,
               color: Colors.OnSurface, bg: Colors.Surface, rounded: Radius.Control, borderW: state == FieldState.Editing ? 2 : 1,
               border: state == FieldState.Editing ? Colors.Primary : (state == FieldState.Refused ? Colors.BadDot : Colors.ControlLine),
-              onInput: onInput != null ? Typed : null, onEnter: onEnter);
+              onInput: onInput != null ? Typed : null, onEnter: onEnter, describedBy: note);
+      }
+      if (message != "") {
+        Text(message, fontSize: FontSize.Caption, fontWeight: FontWeight.Regular, id: note);
       }
     }
   }
@@ -103,10 +108,15 @@ component LookInput(string label, Binding<string> value, string w = "100%", Fiel
 component LookTextArea(string label, Binding<string> value, string w = "100%", string h = "64px", FieldState state = FieldState.Normal,
                        string message = "", string placeholder = "") {
   render {
-    LookField(label, state: state, message: message) {
+    LookField(label, state: state) {
       TextArea(value: value, label: label, placeholder: placeholder, w: w, h: h, py: state == FieldState.Editing ? "9px" : "10px", px: state == FieldState.Editing ? "11px" : "12px",
                fontSize: FontSize.Body, fontWeight: FontWeight.Regular, fontFamily: Font.Sans, color: Colors.OnSurface, bg: Colors.Surface,
-               rounded: Radius.Control, borderW: state == FieldState.Editing ? 2 : 1, border: state == FieldState.Editing ? Colors.Primary : (state == FieldState.Refused ? Colors.BadDot : Colors.ControlLine));
+               rounded: Radius.Control, borderW: state == FieldState.Editing ? 2 : 1, border: state == FieldState.Editing ? Colors.Primary : (state == FieldState.Refused ? Colors.BadDot : Colors.ControlLine),
+               describedBy: note);
+      // Its message, drawn here so the area names it as its description (as `LookInput`'s).
+      if (message != "") {
+        Text(message, fontSize: FontSize.Caption, fontWeight: FontWeight.Regular, id: note);
+      }
     }
   }
 }

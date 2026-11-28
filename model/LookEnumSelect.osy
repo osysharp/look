@@ -87,7 +87,7 @@ component LookEnumSelect<T>(string label, Binding<T> value, T[] options = T.Memb
       }
       Box(position: Position.Relative, w: "100%") {
         Pressable(onClick: Toggle, disabled: disabled, role: UiRole.ComboBox, expanded: open, label: label, keys: [Up, Down, Enter, Space, Escape, Home, End],
-                  onKeyDown: Key, w: "100%") {
+                  onKeyDown: Key, w: "100%", describedBy: note) {
           LookSelectFace(open, disabled, console: desk, consoleOpen: desk && open) {
             Text(value.Label, grow: 1, minW: "0", overflow: Overflow.Hidden, textOverflow: TextOverflow.Ellipsis, whiteSpace: WhiteSpace.Nowrap,
                  textAlign: TextAlign.Left);
@@ -106,10 +106,15 @@ component LookEnumSelect<T>(string label, Binding<T> value, T[] options = T.Memb
           }
         }
       }
-      if (help != "" && console) {
-        Text(help, fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2, lineHeight: "1.4", fontFamily: Font.ConsoleSans);
-      } else if (help != "") {
-        Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
+      // Its help is the box's description (`describedBy`, PLATFORM-861): what a screen reader hears after its name.
+      if (help != "") {
+        Stack(id: note) {
+          if (console) {
+            Text(help, fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2, lineHeight: "1.4", fontFamily: Font.ConsoleSans);
+          } else {
+            Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
+          }
+        }
       }
     }
   }

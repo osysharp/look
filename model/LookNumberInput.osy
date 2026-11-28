@@ -39,9 +39,10 @@ component LookNumberInput(string label, Binding<int> value, int min = -214748364
     var editing = state == FieldState.Editing;
     var h = desk ? "30px" : "44px";
     var pad = desk ? (editing ? "9px" : "10px") : (editing ? "11px" : "12px");
-    // A console number says its refusal itself, under the box in the console's critical ink (as `ConsoleField` does); LookField
-    // keeps the Look's 12 px bad ink for the §22 face.
-    LookField(label, state: Refusal() != "" && !console ? FieldState.Refused : state, message: console ? "" : Refusal(), inRow: inRow || console) {
+    // The number says its refusal itself, under the box, so the input names it as its description (`describedBy`; a handle does
+    // not cross into `LookField`, PLATFORM-861): in the console's critical ink for a console number (as `ConsoleField` does), in
+    // the Look's 12 px bad ink (`LookField`'s refused colour) for the §22 face.
+    LookField(label, state: Refusal() != "" && !console ? FieldState.Refused : state, inRow: inRow || console) {
       if (console && !inRow) {
         Text(label, fontSize: FontSize.ConsoleControl, fontWeight: 500, lineHeight: "1.3", fontFamily: Font.ConsoleSans, decorative: true,
              color: Refusal() != "" ? Colors.ConsoleCriticalInk : Colors.ConsoleText);
@@ -62,9 +63,15 @@ component LookNumberInput(string label, Binding<int> value, int min = -214748364
           }
         }
       }
-      if (console && Refusal() != "") {
-        Text(Refusal(), fontSize: FontSize.ConsoleSmall, fontWeight: 400, lineHeight: "1.4", fontFamily: Font.ConsoleSans, color: Colors.ConsoleCriticalInk,
-             role: UiRole.Alert, id: note);
+      if (Refusal() != "") {
+        Stack(id: note) {
+          if (console) {
+            Text(Refusal(), fontSize: FontSize.ConsoleSmall, fontWeight: 400, lineHeight: "1.4", fontFamily: Font.ConsoleSans, color: Colors.ConsoleCriticalInk,
+                 role: UiRole.Alert);
+          } else {
+            Text(Refusal(), fontSize: FontSize.Caption, fontWeight: FontWeight.Regular);
+          }
+        }
       }
     }
   }

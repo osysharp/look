@@ -1,5 +1,16 @@
 # Osysharp.Look changelog
 
+## 0.37.0
+- A field's line under it is its control's description (PLATFORM-861): what a screen reader hears after the control's
+  name, and what `Assert.Described` reads. `LookInput`'s and `LookTextArea`'s `message`, a `LookNumberInput`'s refusal,
+  `LookSelect`'s `message` and `help`, the `help` of `LookEnumSelect`, `LookRefPicker`, `LookChoiceGroup` and
+  `LookCheckbox`, and a console `LookDate`'s help or refusal were drawn beside the control but not tied to it
+  (`Assert.Described("Check", …)` said "described by nothing"). Each control now draws its own line and names it with
+  `describedBy`, as `ConsoleInput` does; nothing moves on screen.
+- Tests: `tests/Described.test.osy` at `/dev/controls/described`: `A_look_fields_line_is_its_description`; and
+  `Text_under_a_contents_body_is_on_the_screen` at `/dev/console-contents-body` (`Assert.Visible` under `--pixels` on a page
+  whose body is a `Display.Contents` box, PLATFORM-860, which needs the platform release that reads it).
+
 ## 0.36.0
 - `ConsoleBreadcrumb` is one line and never wraps (PLATFORM-852). A crumb of at most 24 characters keeps its width; a
   longer one gives way, cut with "…" and shown whole on hover (`ClampText`'s "Whole text"). A long trail wrapped and

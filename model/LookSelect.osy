@@ -92,7 +92,7 @@ component LookSelect(string label, Binding<string> value, List<string> options, 
       }
       Box(position: Position.Relative, w: "100%") {
         Pressable(onClick: Toggle, disabled: disabled, role: UiRole.ComboBox, expanded: open, label: label, keys: [Up, Down, Enter, Space, Escape, Home, End],
-                  onKeyDown: Key, w: "100%") {
+                  onKeyDown: Key, w: "100%", describedBy: note) {
           LookSelectFace(open, disabled, refused: state == FieldState.Refused, small: small && !desk, console: desk, consoleOpen: desk && open) {
             if (value == "") {
               Text(placeholder, grow: 1, minW: "0", color: Colors.Ink3, overflow: Overflow.Hidden, textOverflow: TextOverflow.Ellipsis,
@@ -117,17 +117,23 @@ component LookSelect(string label, Binding<string> value, List<string> options, 
           }
         }
       }
-      if (message != "" || linkLabel != "") {
-        Row(gap: "0 4px", wrap: Wrapping.Wrap, align: Align.Baseline, fontSize: FontSize.Caption, lineHeight: "normal", minW: "0",
-            color: state == FieldState.Refused ? Colors.BadInk : Colors.OnSurface) {
-          if (message != "") { Text(message); }
-          if (linkLabel != "") { ConsoleLink(linkLabel, linkTo); }
+      // Its message and its help, one description of the box (`describedBy`, PLATFORM-861): what a screen reader hears after its
+      // name. 6 apart, as the frame's own lines.
+      if (message != "" || linkLabel != "" || help != "") {
+        Stack(gap: "6px", minW: "0", id: note) {
+          if (message != "" || linkLabel != "") {
+            Row(gap: "0 4px", wrap: Wrapping.Wrap, align: Align.Baseline, fontSize: FontSize.Caption, lineHeight: "normal", minW: "0",
+                color: state == FieldState.Refused ? Colors.BadInk : Colors.OnSurface) {
+              if (message != "") { Text(message); }
+              if (linkLabel != "") { ConsoleLink(linkLabel, linkTo); }
+            }
+          }
+          if (help != "" && console) {
+            Text(help, fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2, lineHeight: "1.4", fontFamily: Font.ConsoleSans);
+          } else if (help != "") {
+            Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
+          }
         }
-      }
-      if (help != "" && console) {
-        Text(help, fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2, lineHeight: "1.4", fontFamily: Font.ConsoleSans);
-      } else if (help != "") {
-        Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
       }
     }
   }

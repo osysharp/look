@@ -98,7 +98,7 @@ component LookRefPicker<T>(string label, Binding<T> value, Binding<string> searc
       }
       Box(position: Position.Relative, w: "100%") {
         Pressable(onClick: Toggle, disabled: disabled, role: UiRole.ComboBox, expanded: open, label: label, autoFocus: back,
-                  keys: [Up, Down, Enter, Space, Escape, Home, End], onKeyDown: BoxKey, w: "100%") {
+                  keys: [Up, Down, Enter, Space, Escape, Home, End], onKeyDown: BoxKey, w: "100%", describedBy: note) {
           LookSelectFace(open, disabled, console: desk, consoleOpen: desk && open) {
             if (value == null) {
               Text(placeholder, grow: 1, minW: "0", color: Colors.Ink3, overflow: Overflow.Hidden, textOverflow: TextOverflow.Ellipsis,
@@ -136,10 +136,15 @@ component LookRefPicker<T>(string label, Binding<T> value, Binding<string> searc
           }
         }
       }
-      if (help != "" && console) {
-        Text(help, fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2, lineHeight: "1.4", fontFamily: Font.ConsoleSans);
-      } else if (help != "") {
-        Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
+      // Its help is the box's description (`describedBy`, PLATFORM-861): what a screen reader hears after its name.
+      if (help != "") {
+        Stack(id: note) {
+          if (console) {
+            Text(help, fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2, lineHeight: "1.4", fontFamily: Font.ConsoleSans);
+          } else {
+            Text(help, fontSize: FontSize.Caption, color: Colors.Ink3, lineHeight: "normal");
+          }
+        }
       }
     }
   }

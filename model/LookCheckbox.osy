@@ -43,7 +43,10 @@ component LookCheckFace(string label, bool checked, string help, bool disabled, 
     disabled { Cursor = Cursor.Default; }
   }
   render {
-    Pressable(onClick: onPress, disabled: disabled, role: UiRole.Checkbox, checked: checked, label: label, align: Align.Start, gap: "8px") {
+    // Its help is drawn inside the press but is not its name (`label` is): it is the box's description (`describedBy`,
+    // PLATFORM-861), what a screen reader hears after the name.
+    Pressable(onClick: onPress, disabled: disabled, role: UiRole.Checkbox, checked: checked, label: label, align: Align.Start, gap: "8px",
+              describedBy: note) {
       Box(mt: help != "" ? "1px" : "7px", shrink: 0, decorative: true) {
         if (checked) {
           Box(w: "18px", h: "18px", rounded: "4px", bg: disabled ? Colors.Ink4 : Colors.Primary, color: Colors.OnPrimary, display: Display.InlineFlex,
@@ -57,7 +60,7 @@ component LookCheckFace(string label, bool checked, string help, bool disabled, 
       Stack(gap: "2px", minW: "0", pt: help != "" ? "0" : "6px", pb: help != "" ? "0" : "6px") {
         Text(label, fontSize: FontSize.Body, lineHeight: "normal", color: disabled ? Colors.Ink4 : Colors.OnSurface, textAlign: TextAlign.Left);
         if (help != "") {
-          Text(help, fontSize: FontSize.Label, lineHeight: "1.4", color: Colors.Ink3, textAlign: TextAlign.Left);
+          Text(help, fontSize: FontSize.Label, lineHeight: "1.4", color: Colors.Ink3, textAlign: TextAlign.Left, id: note);
         }
       }
     }
