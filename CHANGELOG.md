@@ -1,6 +1,6 @@
 # Osysharp.Look changelog
 
-## 0.37.0
+## 0.39.0
 - A field's line under it is its control's description (PLATFORM-861): what a screen reader hears after the control's
   name, and what `Assert.Described` reads. `LookInput`'s and `LookTextArea`'s `message`, a `LookNumberInput`'s refusal,
   `LookSelect`'s `message` and `help`, the `help` of `LookEnumSelect`, `LookRefPicker`, `LookChoiceGroup` and
