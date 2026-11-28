@@ -55,12 +55,13 @@ component ConsoleShellBar(ConsoleChrome chrome, Binding<string> searchText = nul
       LeavePrompt(canSaveLeaving, leaveError, SaveAndLeave, DiscardAndLeave, KeepEditing);
     }
     if (Viewport.AtLeast(Tablet)) {
-      Row(gap: "10px", align: Align.Center) {
+      // Within the shell's `ConsoleClusterRoom`: the badge is what gives way, its words ending in "…".
+      Row(gap: "10px", align: Align.Center, minW: "0") {
         if (searchText != null) {
-          ConsoleSearchButton(searchText, searchGroups, chrome.SearchLabel, chrome.SearchPlaceholder);
+          Box(shrink: 0) { ConsoleSearchButton(searchText, searchGroups, chrome.SearchLabel, chrome.SearchPlaceholder); }
         }
         if (chrome.Badge != "") {
-          ConsoleBadge(chrome.Badge, chrome.BadgeTone, dot: true);
+          Box(minW: "0", shrink: 1, display: Display.Flex) { ConsoleBadge(chrome.Badge, chrome.BadgeTone, dot: true); }
         }
         ConsoleAvatar(chrome, AskBeforeLeave);
       }

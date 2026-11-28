@@ -1,5 +1,17 @@
 # Osysharp.Look changelog
 
+## 0.36.0
+- `ConsoleBreadcrumb` is one line and never wraps (PLATFORM-852). A crumb of at most 24 characters keeps its width; a
+  longer one gives way, cut with "…" and shown whole on hover (`ClampText`'s "Whole text"). A long trail wrapped and
+  its row ran under `ConsoleShell`'s raised cluster.
+- `ConsolePageHead`'s top bar keeps `ConsoleClusterRoom()` (new, 400 px) plus 32 px clear at its right on a tablet and
+  wider, and `ConsoleShell` never draws the cluster wider than that room: `ConsoleShellBar`'s badge gives way, its
+  words ending in "…". A trail that fits draws as before.
+- Tests: `tests/ConsoleShell.test.osy` at `/dev/console-shell/long`: `A_long_trail_stays_on_one_line_and_clear_of_the_cluster`
+  (`Assert.LeftOf`/`SameHeight` at 1024 and 1440), `A_stage_cell_says_it_is_the_current_stage` (`Assert.Current` on a
+  `ConsoleStageCell`, PLATFORM-853) and `Rows_of_three_kinds_stand_on_three_grounds` (`Assert.Ground`/`DifferentGround`,
+  PLATFORM-854). These need the platform release that adds those reads.
+
 ## 0.27.0
 - `ConsoleSearchRow` (the ⌘K dialog's result row) is two lines below Tablet: the title on a line of its own, the row's
   full width, wrapping between words; under it the kind, the key, the product and the badge, a line that wraps itself.

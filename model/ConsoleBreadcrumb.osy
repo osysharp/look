@@ -1,23 +1,43 @@
 namespace Osysharp.Look;
 
 /// The breadcrumb: 12.5 text-2, a "/" 8 either side, the earlier crumbs links (those with a `To`), the last the page in
-/// text at 500. Named "Breadcrumb".
+/// text at 500. Named "Breadcrumb". One line, never wrapping: a short crumb (at most 24 characters) keeps its width;
+/// a longer one gives way, its words cut with "…" and shown whole on hover (`ClampText`'s title "Whole text"), so a
+/// long trail stays in the bar and clear of the shell's cluster (PLATFORM-852). A screen reader reads every crumb whole.
 [Composable, Part]
 component ConsoleBreadcrumb(List<Crumb> trail) {
+  /// A crumb this long may be cut; a shorter one never is.
+  bool Long(string label) => label.Length > 24;
   render {
-    Row(gap: "8px", align: Align.Center, fontSize: FontSize.ConsoleControl, color: Colors.ConsoleText2, minW: "0", role: UiRole.Navigation,
-        label: "Breadcrumb") {
+    Row(gap: "8px", align: Align.Center, wrap: Wrapping.Nowrap, fontSize: FontSize.ConsoleControl, color: Colors.ConsoleText2, minW: "0",
+        role: UiRole.Navigation, label: "Breadcrumb") {
       foreach (var index in Enumerable.Range(0, trail.Count())) {
         if (index > 0) {
-          Text("/", color: Colors.ConsoleCrumbMark, decorative: true);
+          Text("/", color: Colors.ConsoleCrumbMark, decorative: true, shrink: 0);
         }
         if (index == trail.Count() - 1) {
-          Text(trail[index].Label, color: Colors.ConsoleText, fontWeight: 500);
+          if (Long(trail[index].Label)) {
+            Box(color: Colors.ConsoleText, fontWeight: 500, minW: "0", shrink: 1) { ClampText(trail[index].Label, lineHeight: "1.5"); }
+          } else {
+            Text(trail[index].Label, color: Colors.ConsoleText, fontWeight: 500, shrink: 0, whiteSpace: WhiteSpace.Nowrap);
+          }
         } else {
           if (trail[index].To != "") {
-            Link(trail[index].To, label: trail[index].Label) { Text(trail[index].Label, color: Colors.ConsoleText2); }
+            if (Long(trail[index].Label)) {
+              Link(trail[index].To, label: trail[index].Label, minW: "0", shrink: 1) {
+                Box(color: Colors.ConsoleText2, minW: "0") { ClampText(trail[index].Label, lineHeight: "1.5"); }
+              }
+            } else {
+              Link(trail[index].To, label: trail[index].Label, shrink: 0) {
+                Text(trail[index].Label, color: Colors.ConsoleText2, whiteSpace: WhiteSpace.Nowrap);
+              }
+            }
           } else {
-            Text(trail[index].Label);
+            if (Long(trail[index].Label)) {
+              Box(minW: "0", shrink: 1) { ClampText(trail[index].Label, lineHeight: "1.5"); }
+            } else {
+              Text(trail[index].Label, shrink: 0, whiteSpace: WhiteSpace.Nowrap);
+            }
           }
         }
       }

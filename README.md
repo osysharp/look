@@ -84,6 +84,15 @@ up arrow only when `action: true`, i.e. the strip offers something to do and its
 never inferred: a slot cannot be asked whether it is filled, and a statement is the safe default. Read as `label`, else
 the sentence.
 
+**A long breadcrumb (PLATFORM-852).** `ConsoleBreadcrumb` is one line and never wraps. A crumb of at most 24 characters
+keeps its width; a longer one gives way, its words cut with "…" and shown whole on hover (`ClampText`'s "Whole text").
+On a tablet and wider `ConsolePageHead`'s top bar stops the breadcrumb `ConsoleClusterRoom()` (400 px) plus 32 px short
+of its right edge, the room the shell's cluster stands in. `ConsoleShell` never draws the cluster wider: the badge's
+words end in "…" first. Sample and test: `/dev/console-shell/long`,
+`A_long_trail_stays_on_one_line_and_clear_of_the_cluster` (`tests/ConsoleShell.test.osy`). In a test, a stage of a
+`ConsoleStageList` answers `Assert.Current(<title>)` (PLATFORM-853). Rows told apart by their ground are held with
+`Assert.Ground(<row>, Colors.X)` and `Assert.DifferentGround(<row>, <row>)` (PLATFORM-854, `osy docs testing-ui-layout`).
+
 **The phone's tab strip.** `ConsoleTabs` on a phone scrolls sideways when its tabs are wider than the band: the tab in
 view is scrolled into view when the page loads, the strip's far edge fades (2 rem, the board's own fade), and a 2 rem
 gutter at its foot and as scroll padding keeps the last tab, and a tab scrolled to, clear of the fade. A tab's `Count`

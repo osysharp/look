@@ -182,3 +182,52 @@ void The_phone_bars_menu_mark_is_in_the_rails_ink_and_shows_on_the_rail_in_both_
   Assert.Contrast("Colors.ConsoleRailInk", "Colors.ConsoleRail", 3, mode: "dark");
   Assert.Contrast("Colors.ConsoleSurface", "Colors.ConsoleRail", 3);
 }
+
+// PLATFORM-852: a trail far longer than the bar stays on ONE line and stops short of the shell's cluster — the long
+// crumbs cut with "…" and shown whole on hover, the short one whole — at a small desk and a wide one.
+[Test]
+void A_long_trail_stays_on_one_line_and_clear_of_the_cluster() {
+  foreach (var width in [1024, 1440]) {
+    Ui.Viewport(width);
+    Ui.Visit("/dev/console-shell/long");
+    Assert.LeftOf("Breadcrumb", "Top bar");
+    Assert.SameHeight("Breadcrumb", "Regions");
+    Assert.FitsOn("Regions");
+    Assert.Visible("Northwind Health Partners of the Greater Pacific Northwest", within: "Breadcrumb");
+    Assert.Visible("Patient Portal for long-term-care residents and their families", within: "Breadcrumb");
+  }
+  // The cut crumb's whole words on hover: ClampText's own title (its tests are Display.test.osy's), photographed here.
+  Ui.Hover("Northwind Health Partners of the Greater Pacific Northwest");
+  Ui.Shot("plat852-long-trail-1440");
+  Ui.Viewport(1024);
+  Ui.Shot("plat852-long-trail-1024");
+}
+
+// PLATFORM-853: a list item that sets `current:` (a stage cell) is read by `Assert.Current`; the others in its list are not current.
+[Test]
+void A_stage_cell_says_it_is_the_current_stage() {
+  Ui.Viewport(1440);
+  Ui.Visit("/dev/console-shell/long");
+  Ui.Within("Portal stages") {
+    Assert.Current("Design approved", true);
+    Assert.Current("Built", false);
+    Assert.Refuses(() => { Assert.Current("Shaped"); }, "is not the current one");
+  }
+}
+
+// PLATFORM-854: rows of three kinds on three grounds — read off what is painted, the same ground refused.
+[Test]
+void Rows_of_three_kinds_stand_on_three_grounds() {
+  Ui.Viewport(1440);
+  Ui.Visit("/dev/console-shell/long");
+  Assert.Ground("PORTAL saga row", Colors.ConsoleNeutralBg);
+  Assert.Ground("PORTAL-SIGNIN arc row", Colors.ConsolePaper);
+  Assert.Ground("PORTAL-12 slice row", Colors.ConsoleSurface);
+  Assert.DifferentGround("PORTAL saga row", "PORTAL-SIGNIN arc row");
+  Assert.DifferentGround("PORTAL-SIGNIN arc row", "PORTAL-12 slice row");
+  Assert.Refuses(() => { Assert.DifferentGround("PORTAL-12 slice row", "PORTAL-13 slice row"); }, "the same ground");
+  Assert.Refuses(() => { Assert.Ground("PORTAL-12 slice row", Colors.ConsoleNeutralBg); }, "a different ground");
+  Ui.Theme("dark");
+  Assert.Ground("PORTAL saga row", Colors.ConsoleNeutralBg);
+  Assert.DifferentGround("PORTAL saga row", "PORTAL-12 slice row");
+}

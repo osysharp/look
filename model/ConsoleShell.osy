@@ -66,11 +66,12 @@ component ConsoleShell() {
           Slot("strip");
           // On a tablet and wider, the right cluster over the top bar the page's head draws: 52 high (its 1 px foot kept
           // clear), 16 in. Both stand in one grid cell, the cluster raised over the page; nothing here is positioned, so
-          // the search dialog and the avatar's menu still place themselves against the window.
+          // the search dialog and the avatar's menu still place themselves against the window. It is never wider than
+          // `ConsoleClusterRoom`, the room the page head's breadcrumb keeps clear for it.
           Box(display: Display.Grid, cols: "minmax(0, 1fr)", minW: "0") {
             if (wide) {
               Row(gridArea: "1 / 1", justifySelf: "end", alignSelf: AlignSelf.Start, z: 1, h: "52px", mr: "16px", borderBW: 1, border: Colors.Transparent,
-                  gap: "10px", align: Align.Center, label: "Top bar") { Slot("bar"); }
+                  gap: "10px", align: Align.Center, minW: "0", maxW: ConsoleClusterRoom(), label: "Top bar") { Slot("bar"); }
             }
             Stack(gridArea: "1 / 1", gap: 0, minW: "0") { Slot; }
           }

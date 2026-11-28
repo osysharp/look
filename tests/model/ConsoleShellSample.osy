@@ -152,3 +152,30 @@ component ConsoleShellOrgSettingsPage(string slug) {
     }
   }
 }
+
+/// PLATFORM-852/853/854: a page under a long trail — two crumbs far longer than the bar has room for, beside a short
+/// one — with a stage list whose second stage is current, and rows of three kinds on three grounds.
+[Route("/dev/console-shell/long")]
+[AllowAnonymous]
+[Title("Patient Portal")]
+[Layout(ConsoleShellSample)]
+[Render(CSR)]
+component ConsoleShellLongTrailPage() {
+  render {
+    ConsolePageHead([ new Crumb { Label = "Regions", To = "/dev/console-shell" },
+                      new Crumb { Label = "Northwind Health Partners of the Greater Pacific Northwest", To = "/dev/console-shell/org/northwind" },
+                      new Crumb { Label = "Patient Portal for long-term-care residents and their families" } ], "Patient Portal");
+    ConsoleWork("Patient Portal") {
+      ConsoleStageList([ new StripStage { Title = "Shaped", State = "10 Nov" }, new StripStage { Title = "Design approved", State = "Now" },
+                         new StripStage { Title = "Built", State = "Later" } ], 1, label: "Portal stages");
+      ConsolePanel("Plan rows") {
+        Stack(gap: 0, minW: "0") {
+          Box(bg: Colors.ConsoleNeutralBg, px: "16px", py: "8px", label: "PORTAL saga row") { Text("PORTAL"); }
+          Box(bg: Colors.ConsolePaper, px: "16px", py: "8px", label: "PORTAL-SIGNIN arc row") { Text("PORTAL-SIGNIN"); }
+          Box(px: "16px", py: "8px", label: "PORTAL-12 slice row") { Text("PORTAL-12"); }
+          Box(px: "16px", py: "8px", label: "PORTAL-13 slice row") { Text("PORTAL-13"); }
+        }
+      }
+    }
+  }
+}

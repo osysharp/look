@@ -1,7 +1,8 @@
 namespace Osysharp.Look;
 
 /// The head a page draws itself inside `ConsoleShell`: on a tablet and wider the 52 px white top bar with the
-/// breadcrumb `trail` at its left (the shell's cluster stands at its right), then the header band (`ConsoleHeader`:
+/// breadcrumb `trail` at its left on one line (the shell's cluster stands at its right, and the breadcrumb stops
+/// `ConsoleClusterRoom` and 32 px short of the bar's right edge, a long crumb cut with "…"), then the header band (`ConsoleHeader`:
 /// the h1 `title` with `slot badge`, the `description`, `slot lines`, `slot primary` at the right, the `tabs` on its
 /// foot, `current` marked, named `tabsLabel`, else "<title> tabs"). On a phone the band alone, a "‹ <parent>" link at
 /// its top in place of the breadcrumb.
@@ -20,8 +21,10 @@ component ConsolePageHead(List<Crumb> trail, string title, string description = 
   }
   render {
     if (Viewport.AtLeast(Tablet)) {
-      Row(h: "52px", minH: "52px", align: Align.Center, gap: "16px", px: "16px", bg: Colors.ConsoleSurface, borderBW: 1, border: Colors.ConsoleBorder,
-          minW: "0") {
+      // The right keeps the shell's cluster clear (`ConsoleClusterRoom`, its 16 px margin, then a 16 px gap): the cluster
+      // stands over this bar, so a breadcrumb that reached under it would be drawn beneath the Search button.
+      Row(h: "52px", minH: "52px", align: Align.Center, gap: "16px", pl: "16px", pr: "calc(" + ConsoleClusterRoom() + " + 32px)",
+          bg: Colors.ConsoleSurface, borderBW: 1, border: Colors.ConsoleBorder, minW: "0") {
         ConsoleBreadcrumb(trail);
       }
     }

@@ -1,0 +1,8 @@
+namespace Osysharp.Look;
+
+/// The room the console shell's top-bar cluster may take at the bar's right on a tablet and wider (the Search button,
+/// the chrome's badge, the avatar, 10 apart): `ConsoleShell` never draws the cluster wider (its badge's words end in
+/// "…" first), and `ConsolePageHead` keeps it, the cluster's 16 px margin and a 16 px gap clear of the breadcrumb.
+public string ConsoleClusterRoom() {
+  return "400px";
+}
