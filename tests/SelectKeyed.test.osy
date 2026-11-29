@@ -1,0 +1,21 @@
+// A `LookSelect` whose pick draws the panel under it anew (PLATFORM-885, Foundry's Instructions page): the pick is no
+// flash of what stays, at a desk and on a phone. The list's backdrop comes and goes with every pick and is not a
+// loading placeholder. (A keyed panel that reads something of its own does flash, through that read: the client's
+// redraws test "a dropdown's backdrop is not a loading placeholder" holds the message that says so.)
+
+using Osysharp.Look;
+using OsyrinLookTests;
+
+[Test]
+void A_pick_that_draws_a_keyed_panel_anew_is_no_flash_at_a_desk_and_on_a_phone() {
+  Ui.Viewport(1440);
+  Ui.Visit("/dev/controls/select-keyed");
+  Assert.Visible("Sent for Organization");
+  Ui.Select("Show what is sent for", "ALPHA · Security");
+  Assert.Visible("Sent for ALPHA · Security");
+  Ui.Viewport(390);
+  Ui.Visit("/dev/controls/select-keyed");
+  Ui.Select("Show what is sent for", "ALPHA");
+  Assert.Visible("Sent for ALPHA");
+  Assert.NoOverflow();
+}

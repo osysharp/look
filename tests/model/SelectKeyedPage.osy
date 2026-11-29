@@ -1,0 +1,52 @@
+namespace OsyrinLookTests;
+
+using Osysharp.Look;
+
+/// A `LookSelect` whose value keys the panel under it, as Foundry's Instructions page uses one (PLATFORM-885): its options
+/// a list built anew on every render, the page's own live read beside it, and the panel drawn anew for each level picked.
+/// A pick puts the list's press-outside backdrop up and takes it down again.
+[Route("/dev/controls/select-keyed")]
+[AllowAnonymous]
+[Title("Select keyed")]
+[Render(CSR)]
+component SelectKeyedPage() {
+  live var hosts = GalleryHost.OrderBy(h => h.Name).Take(5).ToList();
+  string shownAt = "Organization";
+
+  List<string> LevelNames() {
+    var names = new List<string> { "Organization" };
+    names.Add("ALPHA");
+    names.Add("ALPHA · Security");
+    return names;
+  }
+
+  render {
+    ControlsFrame("Select keyed") {
+      Stack(gap: "16px", minW: "0") {
+        if (hosts == null) {
+          ConsoleLoading("the levels");
+        } else {
+          Box(maxW: "420px", minW: "0") {
+            LookSelect("Show what is sent for", shownAt, LevelNames(), w: "100%");
+          }
+          SentForLevel(shownAt, key: shownAt);
+        }
+      }
+    }
+  }
+}
+
+/// What the page shows for one level: a panel whose heading and labels are the same for every level. It reads nothing of
+/// its own, so drawn anew it has nothing to wait for. (A keyed part WITH a read of its own starts that read over on every
+/// pick and flashes through its pending box: the check says so and names the read — keep such a part, without the key.)
+[Composable]
+component SentForLevel(string level) {
+  render {
+    ConsolePanel("What a session is sent", count: "3") {
+      Stack(gap: "8px", p: "16px", minW: "0") {
+        Text("Set 3");
+        Text("Sent for " + level);
+      }
+    }
+  }
+}
