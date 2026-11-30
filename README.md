@@ -21,7 +21,7 @@ organisation as `osyrin-<name>`, as there is no `osyrin` organisation on GitHub)
 (`publish-list.txt`), so every platform release's kit step (`scripts/release/release-kits.py`) runs its tests app with
 the release's binary and publishes it when it has no release yet, its newest release does not run on that release, or its
 source changed.
-**What a consumer pins:** `use Osysharp.Look@0;` (the current version is 0.4.0, `version` in `package.osy`; `0.x` while the
+**What a consumer pins:** `use Osysharp.Look@0;` (the current version is `version` in `package.osy`; `0.x` while the
 parts still move, so a consumer takes the newest 0.x the platform has published, and pins the exact version in its lock
 file). A consumer inside this repository does not need it: it composes this directory.
 It holds
@@ -312,6 +312,40 @@ phone) and `taglineAccent`, its last words in that ink. e.g. `LookSignedOutFrame
 build with AI.", Textures.SignedOutHero, "Osyrin", eyebrow: "Private beta", headlineAccent: "Every app follows your
 rules.", lede: "…", tagline: "Software you own.", taglineAccent: "Run for you.") { … }`. Sample: `/dev/signed-out/hero`.
 
+## A box in a given theme
+
+`Themed(mode, paper = true) { … }` (0.40.0) draws a box and everything in it in a given theme, whatever the page's:
+`Themed("dark") { … }` on a light page is the dark theme inside, `Themed("light")` on a dark page the light one. Every
+token the look themes resolves there to that theme — `Colors.Bg` (which the box paints, `paper: false` paints nothing),
+the ink, the lines, the accent, the tints, the console's tokens, the shadows — so any part in it is that theme's part.
+`mode` is `"light"` or `"dark"` (or another mode the app's theme declares); `""` follows the page, so a value read from
+data (a board's own theme: `"light"`, `"dark"` or none) is passed as it is. It nests: a light box inside a dark one inside
+a light page is light. Its words take the theme's ink and its controls and scrollbars the theme's `color-scheme`.
+
+```osy
+// From /dev/themed (tests/model/ThemedPage.osy, compiled and photographed by its test): a dark box, a console panel and
+// a link in it, and a light box inside it — on a light page or a dark one.
+Themed("dark", label: "Dark box") {
+  Stack(gap: "12px", p: "16px", minW: "0") {
+    Text("Words in the dark theme");
+    Box(bg: Colors.ConsoleSurface, borderW: 1, border: Colors.ConsoleBorder, rounded: Radius.Panel, p: "12px", label: "Dark panel") {
+      ConsoleLink("A link in the dark theme", "/dev/themed");
+    }
+    Themed("light", label: "Light box in the dark") {
+      Box(p: "12px") { Text("Words in the light theme, inside the dark"); }
+    }
+  }
+}
+```
+
+It is the platform's `Box(theme: mode, bg: Colors.Bg)` (`osy docs ui-theming`, "One box in the other theme"): a part
+that needs its own box writes that instead. Never write the other theme's colour out (`bg: "#121110"`, a token that is
+`#F4F3F0` in both modes): it is right only until the look moves, nothing else in the box follows it, and `osy lint` names
+it (`ui-theme-colour-written-out`). Sample and test: `/dev/themed` (`tests/model/ThemedPage.osy`),
+`A_themed_box_draws_its_own_theme_on_a_page_of_the_other` (`tests/Themed.test.osy`: the dark box's paper and panel and
+its readable words on a light page, a light box inside it, then the page dark; each colour tied to the theme by
+`Assert.Token`).
+
 ## Chart series
 
 `Colors.LookSeries1` … `LookSeries7`, in the order a chart takes them: `LookSeries1` is the accent (`Colors.Primary`), `LookSeries2`
@@ -332,6 +366,7 @@ part's full rules are in its source's doc comment.
 | `ConsoleKeyChip` | `key, ConsoleTypeKind kind, level` | a plan item's key as a chip in its level's colours (`ConsoleTypeBadge`'s): saga white on the accent, arc on the soft accent, slice outlined, bit on the neutral ground; 20 high, mono 12/600, at least 48 wide; read as "Saga FOUNDRY-1", so colour is never the only sign of the level |
 | `ConsoleKeyChipLink` | `key, to, ConsoleTypeKind kind, level` | `ConsoleKeyChip` in a link that opens the item: one focus stop with a ring; pressed in a test by its key |
 | `ConsoleKeyLink` | `key, to` | a key in a line of words that opens the item it names: mono, the console's accent, one line, underlined on hover; `Ui.Click("FOUNDRY-10")` |
+| `ConsoleLink` | `words, to, announce, wrap = false` | the console's link: the accent, no underline, the accent's hover ink underlined on hover; `announce` what it is read and pressed as, its words first. One line by default; `wrap: true` (0.40.0) lets long words run onto further lines, breaking a word longer than the line, and lets the link be narrower than its words (`min-width: 0`), so a long title in a phone's narrow head never makes the page wider than the window. `GoLink(wrap: true)` wraps in the older look's ink; `ConsoleNameLink` is in the text colour. Sample and test: `/dev/console-link-wrap`, `A_console_link_that_wraps_keeps_a_phone_page_inside_the_window` (`tests/Themed.test.osy`, 390 px) | `ConsoleLink("ALPHA-BRD-3 Boards page in both themes, with every board's versions and its open conversations · version 1", "/dev/console-link-wrap", wrap: true)` |
 | `NoteWords` · `NoteLine` | `words, key = "", to = "", rest = ""` · `of, words, key = "", to = "", rest = ""` | a row's note ("Waits on FOUNDRY-10"): the words, the key as a `ConsoleKeyLink` (plain where `to` is empty) and the words after it · the same on its own line under a row, small, in the quiet ink (never a warning's amber), wrapping between words; the region "Note of <of>". `ConsoleTreeRow`'s `note` draws it |
 
 ## The page frame

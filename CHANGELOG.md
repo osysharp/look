@@ -1,5 +1,19 @@
 # Osysharp.Look changelog
 
+## 0.40.0
+- `Themed(mode, paper = true) { … }` draws a box and everything in it in a given theme, whatever the page's (PLATFORM-925):
+  `Themed("dark")` on a light page is the dark theme inside, `Themed("light")` on a dark page the light one. Every token the
+  look themes resolves there to that theme (`Colors.Bg`, which it paints, the ink, lines, accent, tints, the console's
+  tokens, shadows); `""` follows the page; boxes nest. Built on the platform's new `Box(theme:)`, so it needs the platform
+  release that adds it. A product that wrote the other theme's paper out (`#F4F3F0`, `#121110`) and pinned it with a test
+  can draw the box in that theme instead.
+- `ConsoleLink(wrap: true)` (PLATFORM-929): a long link wraps onto further lines, breaking a word longer than the line,
+  and may be narrower than its words, in the console's accent and hover. A long title in a phone's narrow head no longer
+  makes the page wider than the window. One line stays the default.
+- Tests: `tests/Themed.test.osy` at `/dev/themed` and `/dev/console-link-wrap`:
+  `A_themed_box_draws_its_own_theme_on_a_page_of_the_other` (`Assert.Ground`, `Assert.Readable`, light and dark pages)
+  and `A_console_link_that_wraps_keeps_a_phone_page_inside_the_window` (`Assert.WrapsByWords`, `Assert.NoOverflow` at 390).
+
 ## 0.39.0
 - A field's line under it is its control's description (PLATFORM-861): what a screen reader hears after the control's
   name, and what `Assert.Described` reads. `LookInput`'s and `LookTextArea`'s `message`, a `LookNumberInput`'s refusal,

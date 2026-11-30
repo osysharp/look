@@ -1,0 +1,47 @@
+// PLATFORM-925: a box drawn in a given theme (`Themed`, over the platform's `Box(theme:)`) on a page of the other theme,
+// read off what is painted. PLATFORM-929: `ConsoleLink(wrap: true)` in a phone's narrow head.
+
+using Osysharp.Look;
+using OsyrinLookTests;
+
+// A dark box on a light page paints the dark theme's paper and panel and its words read on them; a light box inside it
+// is light again (nesting); a box that follows the page is the page's. Then the page turned dark: the light box is light.
+// The colours are written out and tied to the theme by `Assert.Token`, because a token named in `Assert.Ground` is read
+// on the box itself and so would agree with whatever the box shows.
+[Test]
+void A_themed_box_draws_its_own_theme_on_a_page_of_the_other() {
+  Assert.Token("Colors.Bg", "#F4F3F0");
+  Assert.Token("Colors.Bg", "#121110", mode: "Dark");
+  Assert.Token("Colors.ConsoleSurface", "#1C1B19", mode: "Dark");
+  Ui.Viewport(1440);
+  Ui.Theme("light");
+  Ui.Visit("/dev/themed");
+  Assert.Ground("Dark box", "#121110");
+  Assert.Ground("Dark panel", "#1C1B19");
+  Assert.Readable("Words in the dark theme");
+  Assert.Readable("A link in the dark theme");
+  Assert.Ground("Light box in the dark", "#F4F3F0");
+  Assert.Readable("Words in the light theme, inside the dark");
+  Assert.Ground("Light box", "#F4F3F0");
+  Assert.Ground("Page box", "#F4F3F0");
+  Assert.DifferentGround("Dark box", "Page box");
+  Ui.Shot("plat925-themed-on-light-1440");
+  Ui.Theme("dark");
+  Assert.Ground("Light box", "#F4F3F0");
+  Assert.Readable("Words in the light theme");
+  Assert.Ground("Dark box", "#121110");
+  Assert.Ground("Light box in the dark", "#F4F3F0");
+  Assert.Ground("Page box", "#121110");
+  Ui.Shot("plat925-themed-on-dark-1440");
+}
+
+// A long console link in a narrow head wraps by words at 390, in the accent, and the page is no wider than the window.
+[Test]
+void A_console_link_that_wraps_keeps_a_phone_page_inside_the_window() {
+  Ui.Viewport(390);
+  Ui.Visit("/dev/console-link-wrap");
+  Assert.WrapsByWords("ALPHA-BRD-3 Boards page in both themes, with every board's versions and its open conversations · version 1");
+  Assert.Inside("ALPHA-BRD-3 Boards page in both themes, with every board's versions and its open conversations · version 1", "Spec panel");
+  Assert.NoOverflow();
+  Ui.Shot("plat929-console-link-wrap-390");
+}

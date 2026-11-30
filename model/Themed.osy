@@ -1,0 +1,17 @@
+namespace Osysharp.Look;
+
+/// A box drawn in a given theme, whatever the page's (PLATFORM-925): `Themed("dark") { … }` on a light page is the dark
+/// theme inside. Every token the look themes resolves there to that theme — the paper (`Colors.Bg`, which the box paints),
+/// the ink, the lines, the accent, the tints, the shadows — so a part drawn in it is that theme's part, the console's
+/// parts too. `mode` is "light" or "dark" (or another mode the app's theme declares); "" follows the page, so a value read
+/// from data ("light", "dark" or none) can be passed as it is. `paper: false` paints no ground (a part that brings its
+/// own). Nests: a light box inside a dark one inside a light page is light. Built on the platform's `Box(theme:)`.
+[Composable]
+component Themed(string mode, bool paper = true) {
+  variants {
+    paper {
+      Bg = Colors.Bg;
+    }
+  }
+  render { Box(theme: mode, minW: "0") { Slot; } }
+}

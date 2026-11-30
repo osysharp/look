@@ -1,0 +1,53 @@
+namespace OsyrinLookTests;
+
+using Osysharp.Look;
+
+/// PLATFORM-925: boxes drawn in a given theme on a page of either — a dark box (its words, a console panel and a link in
+/// it), a light box inside the dark one, a light box, and a box that follows the page. Read by `tests/Themed.test.osy`.
+[Route("/dev/themed")]
+[AllowAnonymous]
+[Title("Themed boxes")]
+[Render(CSR)]
+component ThemedPage() {
+  render {
+    Stack(gap: "16px", p: "24px", minW: "0") {
+      Themed("dark", label: "Dark box") {
+        Stack(gap: "12px", p: "16px", minW: "0") {
+          Text("Words in the dark theme");
+          Box(bg: Colors.ConsoleSurface, borderW: 1, border: Colors.ConsoleBorder, rounded: Radius.Panel, p: "12px", label: "Dark panel") {
+            ConsoleLink("A link in the dark theme", "/dev/themed");
+          }
+          Themed("light", label: "Light box in the dark") {
+            Box(p: "12px") { Text("Words in the light theme, inside the dark"); }
+          }
+        }
+      }
+      Themed("light", label: "Light box") {
+        Box(p: "16px") { Text("Words in the light theme"); }
+      }
+      Themed("", label: "Page box") {
+        Box(p: "16px") { Text("Words in the page's theme"); }
+      }
+    }
+  }
+}
+
+/// PLATFORM-929: a panel head as narrow as a phone's, its long link drawn with `ConsoleLink(wrap: true)` — the words run
+/// onto further lines in the accent, and the page stays as wide as the window. Read by `tests/Themed.test.osy`.
+[Route("/dev/console-link-wrap")]
+[AllowAnonymous]
+[Title("A console link that wraps")]
+[Render(CSR)]
+component ConsoleLinkWrapPage() {
+  render {
+    Stack(gap: "16px", p: "16px", minW: "0") {
+      ConsolePanel("Spec", label: "Spec panel") {
+        Row(gap: "4px 8px", wrap: Wrapping.Wrap, align: Align.Baseline, minW: "0", p: "12px") {
+          Text("Spec", fontSize: FontSize.ConsoleSmall, color: Colors.ConsoleText2);
+          ConsoleLink("ALPHA-BRD-3 Boards page in both themes, with every board's versions and its open conversations · version 1",
+                      "/dev/console-link-wrap", wrap: true);
+        }
+      }
+    }
+  }
+}

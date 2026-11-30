@@ -1,15 +1,22 @@
 namespace Osysharp.Look;
 
 /// A console link: the accent, no underline; hovered, the accent's hover ink, underlined. `announce` is what it is read
-/// and pressed as ("Plan of Alpha"); it begins with the words.
+/// and pressed as ("Plan of Alpha"); it begins with the words. One line by default. `wrap` (PLATFORM-929): long words
+/// ("ALPHA-BRD-4 Boards page in both themes · version 1" in a narrow head) run onto further lines, breaking a word longer
+/// than the line, and the link may be narrower than its words, so it never pushes a phone's page wider than the window.
 [Composable]
-component ConsoleLink(string words, string to, string announce = "") {
+component ConsoleLink(string words, string to, string announce = "", bool wrap = false) {
   variants {
     base {
       Color = Colors.ConsoleAccent;
       TextDecoration = TextDecoration.None;
       WhiteSpace = WhiteSpace.Nowrap;
       Hover { Color = Colors.ConsoleAccentHover; TextDecoration = TextDecoration.Underline; }
+    }
+    wrap {
+      WhiteSpace = WhiteSpace.Normal;
+      WordBreak = WordBreak.BreakWord;
+      MinW = "0";
     }
   }
   render { Link(to, label: announce != "" ? announce : words) { Text(words); } }
