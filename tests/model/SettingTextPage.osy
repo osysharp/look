@@ -1,0 +1,26 @@
+// The Ui kit's text setting (`SettingText`) in the look, beside the number it is drawn after: a long list of domains
+// being edited, and the same list read by someone who may not change it. Tests: SettingText.test.osy.
+
+/// A product's web settings: how many searches an answer may make, and the domains it never reads.
+[Route("/dev/setting-text")] [AllowAnonymous] [Render(CSR)] [Title("Text setting")]
+component SettingTextPage() {
+  int searches = 5;
+  string blocked = "pinterest.com, quora.com, example.org/ads, medium.com, linkedin.com/pulse, a-very-long-name-for-a-content-farm.example.net";
+  string everyApp = "tracker.example.com,ads.example.net,metrics.example.org,beacon.example.io,pixel.example.co,collect.example.app";
+  string allowedOnly = "";
+  action Nothing() { }
+  render {
+    Stack(gap: "16px", px: Layout.AtLeast(Tablet) ? "32px" : "16px", py: "28px", bg: Colors.Bg) {
+      SettingsCard("Web settings", description: "What the designer may read on the web.") {
+        SettingNumber("Web searches per answer", value: searches, unit: "searches", min: 0, max: 20,
+                      help: "How many times one answer may search the web. 0 offers no web search.");
+        SettingText("Blocked domains", value: blocked, placeholder: "example.com, example.org/blog", maxLength: 2000,
+                    help: "Sites the designer never searches or reads, separated by commas.",
+                    setFor: "Patient Portal", setBy: "Anna Berg", setWhen: "today 09:12", onReset: Nothing);
+        SettingText("Blocked for every app", value: everyApp, readOnly: true,
+                    help: "Set by Northwind Health's policy for every app.");
+        SettingText("Allowed only", value: allowedOnly, readOnly: true, help: "When set, the designer reads only these sites.");
+      }
+    }
+  }
+}

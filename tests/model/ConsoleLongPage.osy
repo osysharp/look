@@ -1,0 +1,53 @@
+namespace OsyrinLookTests;
+
+using Osysharp.Look;
+
+/// A LONG console page (PLATFORM-979): the frame over a table of 270 rows that open their item, wider than a phone
+/// (Foundry's released releases), and a plan tree of 270 rows (a release's sagas, arcs and slices). On an iPhone a
+/// page this tall once painted a row or two and left the rest of the window blank.
+[Route("/dev/console-long")]
+[AllowAnonymous]
+[Title("Long console page")]
+[Render(CSR)]
+component ConsoleLongPage() {
+  List<ConsoleColumn> Columns() => new List<ConsoleColumn> {
+    new ConsoleColumn { Label = "Release", Width = "minmax(160px, 2fr)" },
+    new ConsoleColumn { Label = "State", Width = "minmax(120px, 1fr)" },
+    new ConsoleColumn { Label = "Items", Width = "80px", Right = true },
+  };
+
+  ConsoleChrome Chrome() => new ConsoleChrome {
+    Product = "Osyrin",
+    Context = "Foundry",
+    Home = "/dev/console-long",
+    Address = "ops@osyrin.test",
+    Initials = "O",
+    Groups = [
+      new ConsoleNavGroup { Items = [ new ConsoleNavItem { Label = "Releases", To = "/dev/console-long", Icon = Icons.Home, Exact = true } ] },
+    ],
+  };
+
+  render {
+    ConsoleFrame(Chrome(), [ new Crumb { Label = "Foundry" }, new Crumb { Label = "Releases" } ], "Releases",
+                 description: "Every release of the product, newest first.") {
+      ConsolePanel("Released", count: "270") {
+        ConsoleTable("Released releases table", Columns(), minWidth: "720px", opens: true) {
+          foreach (var n in Enumerable.Range(1, 270)) {
+            ConsoleRowLink(Columns(), "/dev/console-long", "Release 1.0." + n.ToString(), rowLabel: "Release row " + n.ToString()) {
+              ConsoleCell { ConsoleNamed("Release 1.0." + n.ToString(), "1.0." + n.ToString()); }
+              ConsoleCell { ConsoleBadge("Released", ConsoleTone.Ok, dot: true); }
+              ConsoleCell(right: true) { Text(n.ToString()); }
+            }
+          }
+        }
+      }
+      ConsolePanel("Plan", count: "270 items", label: "Plan tree") {
+        foreach (var n in Enumerable.Range(1, 270)) {
+          ConsoleTreeRow(n % 10 == 1 ? 0 : 1, false, n % 10 == 1 ? ConsoleTypeKind.Saga : ConsoleTypeKind.Slice, n % 10 == 1 ? "Saga" : "Slice",
+                         "FOUNDRY-" + n.ToString(), "Tree row " + n.ToString() + " with a title long enough to wrap on a phone", "/dev/console-long",
+                         "Building", ConsoleTone.Neutral, "");
+        }
+      }
+    }
+  }
+}

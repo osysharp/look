@@ -21,33 +21,43 @@ component ConsoleTable(string label, List<ConsoleColumn> columns, string minWidt
   UiSort SortOf(ConsoleColumn column) => column.Label != sortBy ? UiSort.None : (sortDescending ? UiSort.Descending : UiSort.Ascending);
   bool Next(ConsoleColumn column) => column.Label == sortBy ? !sortDescending : column.Right;
   render {
-    Box(overflowX: Overflow.Auto, edgeFade: Layout.AtLeast(Laptop) ? EdgeFade.None : EdgeFade.End, minW: "0", rounded: Radius.ConsolePanelFoot, containerType: details ? ContainerType.InlineSize : ContainerType.Normal) {
-      Stack(gap: 0, role: UiRole.Table, label: label, minW: ConsoleTableFloor(columns, opens, minWidth, details)) {
-        Box(display: Display.Grid, cols: opens ? ConsoleDetailTracks(columns, details) + " 44px" : ConsoleDetailTracks(columns, details),
-            bg: Colors.ConsoleSunken, borderBW: 1, border: Colors.ConsoleBorderInner, role: UiRole.Row) {
-          if (details) {
-            Box(role: UiRole.ColumnHeader, label: "Details");
-          }
-          foreach (var column in columns) {
-            if (onSort != null && column.Sorts) {
-              Row(role: UiRole.ColumnHeader, sort: SortOf(column), justify: column.Right ? Justify.End : Justify.Start, py: "9px", px: "16px", minW: "0") {
-                Pressable(onClick: () => onSort!(column.Label, Next(column)), label: "Sort by " + column.Label, bg: Colors.Transparent, borderW: 0, p: 0,
-                          cursor: Cursor.Pointer, display: Display.InlineFlex, align: Align.Center, gap: "4px", lineHeight: "normal") {
-                  Text(column.Label, fontSize: FontSize.ConsoleBadge, fontWeight: 500, color: column.Label == sortBy ? Colors.ConsoleText : Colors.ConsoleText2,
-                       whiteSpace: WhiteSpace.Nowrap);
-                  Text(Arrow(column), fontSize: "10px", color: column.Label == sortBy ? Colors.ConsoleText : Colors.ConsoleText2, decorative: true);
+    // The far edge's fade is a 2rem veil in the panel's ground laid OVER the scroller, never `edgeFade:` on it: that is a
+    // mask over the whole table, and a table of a few hundred rows is then one masked box 16 000 px tall on a phone,
+    // which iPhone Safari paints a row or two of and forgets as the page scrolls (PLATFORM-979, `ui-edge-fade-over-a-list`).
+    // The veil stands beside the scroller, not in it, so it never scrolls and never takes a row's press.
+    Box(position: Position.Relative, minW: "0", rounded: Radius.ConsolePanelFoot) {
+      Box(overflowX: Overflow.Auto, minW: "0", rounded: Radius.ConsolePanelFoot, containerType: details ? ContainerType.InlineSize : ContainerType.Normal) {
+        Stack(gap: 0, role: UiRole.Table, label: label, minW: ConsoleTableFloor(columns, opens, minWidth, details)) {
+          Box(display: Display.Grid, cols: opens ? ConsoleDetailTracks(columns, details) + " 44px" : ConsoleDetailTracks(columns, details),
+              bg: Colors.ConsoleSunken, borderBW: 1, border: Colors.ConsoleBorderInner, role: UiRole.Row) {
+            if (details) {
+              Box(role: UiRole.ColumnHeader, label: "Details");
+            }
+            foreach (var column in columns) {
+              if (onSort != null && column.Sorts) {
+                Row(role: UiRole.ColumnHeader, sort: SortOf(column), justify: column.Right ? Justify.End : Justify.Start, py: "9px", px: "16px", minW: "0") {
+                  Pressable(onClick: () => onSort!(column.Label, Next(column)), label: "Sort by " + column.Label, bg: Colors.Transparent, borderW: 0, p: 0,
+                            cursor: Cursor.Pointer, display: Display.InlineFlex, align: Align.Center, gap: "4px", lineHeight: "normal") {
+                    Text(column.Label, fontSize: FontSize.ConsoleBadge, fontWeight: 500, color: column.Label == sortBy ? Colors.ConsoleText : Colors.ConsoleText2,
+                         whiteSpace: WhiteSpace.Nowrap);
+                    Text(Arrow(column), fontSize: "10px", color: column.Label == sortBy ? Colors.ConsoleText : Colors.ConsoleText2, decorative: true);
+                  }
                 }
+              } else {
+                Text(column.Label, role: UiRole.ColumnHeader, py: "9px", px: "16px", fontSize: FontSize.ConsoleBadge, fontWeight: 500,
+                     color: Colors.ConsoleText2, whiteSpace: WhiteSpace.Nowrap, textAlign: column.Right ? TextAlign.Right : TextAlign.Left);
               }
-            } else {
-              Text(column.Label, role: UiRole.ColumnHeader, py: "9px", px: "16px", fontSize: FontSize.ConsoleBadge, fontWeight: 500,
-                   color: Colors.ConsoleText2, whiteSpace: WhiteSpace.Nowrap, textAlign: column.Right ? TextAlign.Right : TextAlign.Left);
+            }
+            if (opens) {
+              Box();
             }
           }
-          if (opens) {
-            Box();
-          }
+          Slot;
         }
-        Slot;
+      }
+      if (!Layout.AtLeast(Laptop)) {
+        Box(position: Position.Absolute, top: "0", bottom: "0", right: "0", w: "2rem", pointerEvents: PointerEvents.None, rounded: Radius.ConsolePanelFoot,
+            bgImage: "linear-gradient(calc(90deg * var(--osy-flip, 1)), transparent, var(--colors-consolesurface))", decorative: true);
       }
     }
   }

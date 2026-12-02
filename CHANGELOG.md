@@ -1,5 +1,14 @@
 # Osysharp.Look changelog
 
+## 0.41.0
+- A long `ConsoleTable` paints on an iPhone (PLATFORM-979, FOUNDRY-963). Below a laptop's width the table's far edge was
+  faded with `edgeFade:`, a mask over the whole scroller, so a table of a few hundred rows was one masked box 16 000 px
+  tall; iPhone Safari painted a row or two of it, left the window blank and lost what it had painted on scrolling back.
+  The fade is now a 2rem veil in the panel's ground laid over the scroller's edge, outside it: it looks the same, never
+  scrolls and never takes a press. The platform's new `osy lint` rule `ui-edge-fade-over-a-list` names the pattern.
+- Tests: `/dev/console-long` in the tests app (a 270-row table and a 270-row tree in the console frame), checked at
+  iPhone size in WebKit by `scripts/design/phone-long-page.mjs`; `CompletenessLinterTests.TheLookKit_FadesNoBoxThatHoldsAList`.
+
 ## 0.40.0
 - `Themed(mode, paper = true) { … }` draws a box and everything in it in a given theme, whatever the page's (PLATFORM-925):
   `Themed("dark")` on a light page is the dark theme inside, `Themed("light")` on a dark page the light one. Every token the

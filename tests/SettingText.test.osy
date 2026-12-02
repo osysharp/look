@@ -1,0 +1,33 @@
+// The Ui kit's text setting (`SettingText`) wearing the look, at /dev/setting-text: a long list of domains being edited and
+// one read by someone who may not change it. Needs `--pixels`: under plain `osy test` the layout claims report NOT CHECKED.
+
+/// On a phone a long list fits its row: the box takes the row's width and scrolls its own text, and a read-only list wraps
+/// inside the card — before and while it is edited, with Cancel and Save under the box.
+[Test]
+void A_text_setting_with_a_long_value_fits_a_phone() {
+  Ui.Viewport(390);
+  Ui.Visit("/dev/setting-text");
+  Assert.NoOverflow();
+  Assert.Inside("Blocked for every app", "Web settings");
+  Ui.Fill("Blocked domains", "pinterest.com, quora.com, example.org/ads, medium.com, linkedin.com/pulse, reddit.com, a-very-long-name-for-a-content-farm.example.net");
+  Assert.NoOverflow();
+  Assert.Clickable("Save");
+  Assert.Clickable("Cancel");
+  Ui.Shot("setting-text-editing-390", within: "Web settings");
+}
+
+/// On a wide screen a long read-only list wraps inside the control column instead of running out of the card, and an
+/// empty one says "Not set" in words that read on the card, light and dark; photographed in both beside the number row.
+[Test]
+void A_text_setting_is_drawn_as_the_number_is() {
+  Ui.Viewport(1440);
+  Ui.Visit("/dev/setting-text");
+  Assert.NoOverflow();
+  Assert.TextIs("Not set", within: "Allowed only");
+  Assert.Readable("Not set");
+  Ui.Shot("setting-text-1440", within: "Web settings");
+  Ui.Theme("dark");
+  Assert.NoOverflow();
+  Assert.Readable("Not set");
+  Ui.Shot("setting-text-dark-1440", within: "Web settings");
+}
