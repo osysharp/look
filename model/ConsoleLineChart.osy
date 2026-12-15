@@ -3,7 +3,8 @@ namespace Osysharp.Look;
 /// Points over time joined by a line, with their scale (MS2c, the owner: lines for rates and averages). It shares
 /// `ConsoleBarChart`'s scale (`ChartTicks`, `ChartScaleColumn` in the `unit`, 0–100% for "%"), gridlines, time axis and
 /// series colours (`ChartSeriesNumber`). Each point is a dot in its series' colour where its value is, the value above it when there is
-/// room (and above the latest point always). Each point carries its sample size n (`ConsoleBarPoint.Samples`), said
+/// room (the latest point's always); words that would cover a neighbour's, or leave the chart, go below their dot or
+/// clear of the words around (`WordsFeet`), so no two overlap. Each point carries its sample size n (`ConsoleBarPoint.Samples`), said
 /// beside its value when there is room ("80% · n=5"): a sample below `thin` (default 5) is a thin sample, drawn as a
 /// hollow point in faint words, labelled "n=2" on a desk even when the others' words are left out, and a key under the
 /// chart says what a hollow point means. A point with no value is a gap: the line breaks there, and a faint dashed column says "no
@@ -110,11 +111,77 @@ component ConsoleLineChart(List<ConsoleBarPoint> points, string unit = "", strin
     return value != "" && n != "" ? value + " · " + n : value + n;
   }
 
+  // How high a point's dot stands over the plot's floor, in px.
+  double DotUp(int index, int series) => Share(ValueOf(index, series)!.Value) * height;
+
+  // Where each point's words stand (PLATFORM-1312): the height of their foot over the plot's floor in px, by
+  // `index * Math.Max(1, Series()) + series`, or NaN for a point with no words or with no room left for them. Words go
+  // 6px above their dot; when that would cover words already placed in the same or a neighbouring column, or leave the
+  // plot and the room the chart keeps over it, 6px below it; when both are taken, at the nearest place clear of the
+  // words around, inside the plot. Within a column the words keep their dots' order, across series too: a lower dot's
+  // words stay under a higher one's. The latest points' words are placed first, so they always have room.
+  List<double> WordsFeet(bool wide) {
+    var tall = 14.0;
+    var clear = 6.0;
+    var apart = 1.0;
+    var top = height + 18.0;
+    var each = Math.Max(1, Series());
+    var feet = Enumerable.Range(0, points.Count * each).Select(slot => double.NaN).ToList();
+    var slots = Enumerable.Range(0, points.Count * each)
+      .Where(slot => ValueOf(slot / each, slot % each) != null && Words(slot / each, slot % each, wide) != "")
+      .OrderBy(slot => slot / each == Latest(slot % each) ? 0 : 1).ThenBy(slot => slot / each)
+      .ThenByDescending(slot => DotUp(slot / each, slot % each)).ThenBy(slot => slot % each).ToList();
+    var placed = new List<int>();
+    foreach (var slot in slots) {
+      var index = slot / each;
+      var dot = DotUp(index, slot % each);
+      var lowest = 0.0;
+      var highest = top - tall;
+      var beside = new List<double>();
+      foreach (var other in placed.Where(p => Math.Abs(p / each - index) <= 1).ToList()) {
+        if (other / each != index) {
+          beside.Add(feet[other]);
+        } else if (DotUp(index, other % each) >= dot) {
+          highest = Math.Min(highest, feet[other] - tall - apart);
+        } else {
+          lowest = Math.Max(lowest, feet[other] + tall + apart);
+        }
+      }
+      var above = dot + clear;
+      var below = dot - clear - tall;
+      var places = new List<double> { lowest, highest };
+      foreach (var foot in beside) {
+        places.Add(foot + tall + apart);
+        places.Add(foot - tall - apart);
+      }
+      var free = places.Where(foot => WordsFit(foot, lowest, highest, beside, tall + apart)).OrderBy(foot => Math.Abs(foot - above)).ToList();
+      if (WordsFit(above, lowest, highest, beside, tall + apart)) {
+        feet[slot] = above;
+      } else if (WordsFit(below, lowest, highest, beside, tall + apart)) {
+        feet[slot] = below;
+      } else if (free.Count > 0) {
+        feet[slot] = free[0];
+      }
+      if (!double.IsNaN(feet[slot])) {
+        placed.Add(slot);
+      }
+    }
+    return feet;
+  }
+
+  // Whether words with their foot at `foot` stay between `lowest` and `highest` and keep `room` from every foot beside.
+  bool WordsFit(double foot, double lowest, double highest, List<double> beside, double room) =>
+    foot >= lowest && foot <= highest && beside.All(other => Math.Abs(foot - other) >= room);
+
+  // A point's words' `bottom` from its dot, where `WordsFeet` placed them.
+  string WordsBottom(List<double> feet, int index, int series) => (feet[index * Math.Max(1, Series()) + series] - DotUp(index, series)).ToString("0.##") + "px";
+
   string PointSaid(int index, int series) => (points[index].Said != "" ? points[index].Said : points[index].Label) + ": " + ChartValueSaid(ValueOf(index, series)!.Value, unit)
     + (SampleOf(index, series) == null ? "" : ", " + Sample(index, series)) + (Thin(index, series) ? ", a thin sample" : "");
 
   render {
     var wide = Layout.AtLeast(Tablet);
+    var feet = WordsFeet(wide);
     Stack(gap: "0", minW: "0") {
       Row(gap: "8px", align: Align.Start, pt: "18px", minW: "0") {
         ChartScaleColumn(Ticks(), unit, height, label, most: Most());
@@ -152,9 +219,9 @@ component ConsoleLineChart(List<ConsoleBarPoint> points, string unit = "", strin
                     Box(position: Position.Absolute, left: "-4px", top: "-4px", w: "8px", h: "8px", rounded: "50%", decorative: true,
                         bg: Thin(index, series) ? Colors.ConsoleSurface : Fill(series), borderW: Thin(index, series) ? 2 : 1,
                         border: Thin(index, series) ? Fill(series) : Colors.ConsoleSurface);
-                    if (Words(index, series, wide) != "") {
-                      // Centred over its point; the first and last held inside the plot.
-                      Row(position: Position.Absolute, bottom: "6px", w: "88px",
+                    if (!double.IsNaN(feet[index * Math.Max(1, Series()) + series])) {
+                      // Centred on its point, above or below it as `WordsFeet` placed it; the first and last held inside the plot.
+                      Row(position: Position.Absolute, bottom: WordsBottom(feet, index, series), w: "88px",
                           left: index == 0 && points.Count > 1 ? "-6px" : index == points.Count - 1 && points.Count > 1 ? "-82px" : "-44px",
                           justify: index == 0 && points.Count > 1 ? Justify.Start : index == points.Count - 1 && points.Count > 1 ? Justify.End : Justify.Center) {
                         Text(Words(index, series, wide), fontSize: FontSize.ConsoleBadge, whiteSpace: WhiteSpace.Nowrap, textAlign: TextAlign.Center,

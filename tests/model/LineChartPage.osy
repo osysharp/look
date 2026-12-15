@@ -20,11 +20,22 @@ component LineChartPage() {
     new ConsoleBarPoint { Label = "16 Nov", Values = new List<double?> { 67 }, Samples = new List<int?> { 6 } },
   };
 
+  // Two series whose dots are closer than a value's words are tall (PLATFORM-1312), as Foundry's flow chart: 3 h and 2 h on
+  // a plot scaled to 8 h stand 12 px apart; 8 h and 7.5 h sit at the top of the plot; 4 h and 1 h stand clear.
+  List<ConsoleBarPoint> Days() => new List<ConsoleBarPoint> {
+    new ConsoleBarPoint { Label = "8 Dec", Values = new List<double?> { 4, 1 }, Samples = new List<int?> { 6, 5 } },
+    new ConsoleBarPoint { Label = "9 Dec", Values = new List<double?> { 3, 2 }, Samples = new List<int?> { 1, 2 } },
+    new ConsoleBarPoint { Label = "10 Dec", Values = new List<double?> { 8, 7.5 }, Samples = new List<int?> { 7, 8 } },
+  };
+
   render {
     Box(p: "24px", bg: Colors.Bg, color: Colors.OnSurface, fontSize: "16px", lineHeight: "normal", fontFamily: Font.Sans, minH: "100vh") {
-      Box(maxW: "640px") {
+      Stack(maxW: "640px", gap: "24px") {
         ConsoleChartCard("Autonomous completion", count: "share of builds integrated", legend: new List<string> { "With no person act" },
                          points: Weeks(), unit: "%", line: true) {
+        }
+        ConsoleChartCard("Flow", count: "hours a step took", legend: new List<string> { "Waiting", "Working" },
+                         names: new List<string> { "Waiting", "Working" }, points: Days(), unit: "h", line: true) {
         }
       }
     }

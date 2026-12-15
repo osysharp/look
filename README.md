@@ -656,6 +656,21 @@ void Relative_words_hold_at_every_boundary() {
 
 From [`tests/Display.test.osy`](tests/Display.test.osy).
 
+```osy
+using Osysharp.Look;
+using OsyrinLookTests;
+
+[Test]
+void Close_points_labels_never_overlap() {
+  Close_points_hold_their_words_apart("light", 1440);
+  Close_points_hold_their_words_apart("dark", 1440);
+  Close_points_hold_their_words_apart("light", 390);
+  Close_points_hold_their_words_apart("dark", 390);
+}
+```
+
+From [`tests/LineChart.test.osy`](tests/LineChart.test.osy).
+
 ## Learn more
 
 - [Osysharp.Look in the package catalogue](https://osysharp.com/packages/#osysharp-look)

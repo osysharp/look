@@ -38,3 +38,31 @@ void A_line_chart_marks_thin_samples_and_breaks_at_gaps() {
   Assert.NoOverflow();
   Ui.Shot("ms2c-line-chart-390");
 }
+
+// PLATFORM-1312: two dots closer than their words are tall. 3 h and 2 h on a plot scaled to 8 h stand 12 px apart, so
+// words over both would overlap by 2 px; the lower one's go under its dot. 8 h and 7.5 h sit at the top of the plot: their
+// words stay inside the chart and keep their dots' order. Light and dark, at 1440 and 390.
+void Close_points_hold_their_words_apart(string theme, int width) {
+  Ui.Theme(theme);
+  Ui.Viewport(width, 900);
+  Ui.Visit("/dev/line-chart");
+  Assert.Visible("3 h · n=1", within: "9 Dec: 3 h, n=1, a thin sample");
+  Assert.Visible("2 h · n=2", within: "9 Dec: 2 h, n=2, a thin sample");
+  Assert.Above("3 h · n=1", "2 h · n=2");
+  Assert.Visible("8 h · n=7", within: "10 Dec: 8 h, n=7");
+  Assert.Visible("7.5 h · n=8", within: "10 Dec: 7.5 h, n=8");
+  Assert.Above("8 h · n=7", "7.5 h · n=8");
+  Assert.Inside("8 h · n=7", "Flow line");
+  Assert.Inside("7.5 h · n=8", "Flow line");
+  Assert.Inside("2 h · n=2", "Flow line");
+  Assert.NoOverflow();
+  Ui.Shot("platform-1312-close-points-" + width + "-" + theme);
+}
+
+[Test]
+void Close_points_labels_never_overlap() {
+  Close_points_hold_their_words_apart("light", 1440);
+  Close_points_hold_their_words_apart("dark", 1440);
+  Close_points_hold_their_words_apart("light", 390);
+  Close_points_hold_their_words_apart("dark", 390);
+}

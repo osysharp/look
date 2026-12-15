@@ -1,5 +1,15 @@
 # Osysharp.Look changelog
 
+## 0.41.1
+- `ConsoleLineChart` (and `ConsoleChartCard(line: true)`) keeps its value labels apart when two dots are closer than a
+  label is tall (PLATFORM-1312, found on Foundry's flow chart: 3 h and 2 h on a plot to 8 h overlapped by 2 px). A label
+  goes above its dot; when that would cover a label already placed in its own or a neighbouring column, or leave the
+  chart, it goes below its dot; when both are taken, to the nearest place clear of the others inside the plot. In one
+  column the labels keep their dots' order, across series too, and the latest points' labels are placed first. No
+  signature changes.
+- Tests: `/dev/line-chart` gains a two-series "Flow" chart; `Close_points_labels_never_overlap` in
+  `tests/LineChart.test.osy` (`Assert.Above`, `Assert.Inside`, `Assert.NoOverflow`, at 1440 and 390, light and dark).
+
 ## 0.41.0
 - A long `ConsoleTable` paints on an iPhone (PLATFORM-979, FOUNDRY-963). Below a laptop's width the table's far edge was
   faded with `edgeFade:`, a mask over the whole scroller, so a table of a few hundred rows was one masked box 16 000 px
